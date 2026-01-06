@@ -1,0 +1,229 @@
+/* ==========================
+   Tic-Tac-Toe — Modern CSS
+   - Uses CSS variables for easy theming
+   - Works with existing HTML/JS (selectors preserved)
+   - Optional hooks: [data-mark], .win, body.turn-x / body.turn-o
+   ========================== */
+
+:root {
+  /* Theme / color variables */
+  --bg-1: #0f1722; /* dark navy */
+  --bg-2: #0b3a3a; /* teal shade */
+  --panel: rgba(255, 255, 255, 0.03);
+  --card: rgba(255, 255, 255, 0.06);
+  --glass: rgba(255, 255, 255, 0.06);
+
+  --accent: #7ce7c8; /* primary accent */
+  --accent-2: #8fd3ff; /* secondary accent */
+
+  --x-color: #ff6b6b; /* X color */
+  --o-color: #5aa9ff; /* O color */
+  --neutral-mark: #ffd166; /* fallback mark color */
+
+  --text: #e6f2f2;
+  --muted: rgba(230, 242, 242, 0.65);
+
+  --gap: 1.25vmin;
+  --radius: 14px;
+}
+
+/* Base reset */
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html, body {
+  height: 100%;
+}
+
+body {
+  min-height: 100vh;
+  font-family: Inter, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial;
+  background: radial-gradient(1200px 600px at 10% 10%, rgba(124, 58, 237, 0.08), transparent 10%),
+              linear-gradient(135deg, var(--bg-1), var(--bg-2));
+  color: var(--text);
+  -webkit-font-smoothing:antialiased;
+  -moz-osx-font-smoothing:grayscale;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: clamp(1rem, 3vw, 2rem);
+}
+
+main {
+  width: min(90vmin, 720px);
+  margin-inline: auto;
+  text-align: center;
+}
+
+h1 {
+  font-size: clamp(1.25rem, 2.5vw, 2rem);
+  margin-bottom: 1rem;
+  letter-spacing: 0.02em;
+  color: var(--text);
+  font-weight: 600;
+}
+
+/* Container to center the board */
+.container {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  margin-bottom: 1.25rem;
+}
+
+/* Game board: use CSS Grid for consistent cells */
+.game {
+  width: min(72vmin, 520px);
+  height: min(72vmin, 520px);
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  grid-template-rows: repeat(3, 1fr);
+  gap: var(--gap);
+  padding: calc(var(--gap));
+  background: linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+  border-radius: calc(var(--radius) + 6px);
+  box-shadow: 0 8px 30px rgba(3, 7, 18, 0.6), inset 0 1px 0 rgba(255,255,255,0.02);
+  align-items: stretch;
+  justify-items: stretch;
+}
+
+/* Each cell is a button — style for accessibility & clarity */
+.box {
+  -webkit-appearance: none;
+  appearance: none;
+  background: linear-gradient(180deg, rgba(255,255,255,0.02), rgba(0,0,0,0.02));
+  border: 1px solid rgba(255,255,255,0.04);
+  border-radius: var(--radius);
+  box-shadow: 0 6px 18px rgba(2, 6, 23, 0.55);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: clamp(2.6rem, 8vmin, 6.4rem);
+  font-weight: 700;
+  color: var(--neutral-mark);
+  transition: transform 220ms cubic-bezier(.2,.9,.3,1),
+              box-shadow 220ms ease,
+              color 220ms ease,
+              background 220ms ease;
+  cursor: pointer;
+  user-select: none;
+  outline: none;
+}
+
+/* Hover effect for empty cells */
+.box:not(:disabled):hover {
+  transform: translateY(-6px) scale(1.02);
+  box-shadow: 0 14px 36px rgba(3, 10, 30, 0.5);
+}
+
+/* Subtle glow on focus for keyboard users */
+.box:focus {
+  box-shadow: 0 10px 28px rgba(0,0,0,0.5), 0 0 0 6px rgba(124, 58, 237, 0.12);
+}
+
+/* When a move is placed, animate a gentle 'pop in' */
+@keyframes popIn {
+  0% { transform: scale(.68) rotate(-8deg); opacity: 0; filter: blur(3px); }
+  60% { transform: scale(1.06) rotate(2deg); opacity: 1; filter: blur(0); }
+  100% { transform: scale(1) rotate(0); opacity: 1; }
+}
+
+.box:disabled {
+  cursor: default;
+  transform: none;
+  box-shadow: inset 0 -6px 20px rgba(0,0,0,0.28), 0 6px 20px rgba(2, 6, 23, 0.5);
+  background: linear-gradient(180deg, rgba(255,255,255,0.02), rgba(0,0,0,0.04));
+  animation: popIn 260ms cubic-bezier(.2,.9,.3,1);
+  color: var(--neutral-mark); /* fallback */
+}
+
+/* If your JavaScript sets data-mark="X" or "O" on the button, color them individually */
+.box[data-mark="X"] {
+  color: var(--x-color);
+  text-shadow: 0 2px 10px rgba(255,107,107,0.2);
+}
+
+.box[data-mark="O"] {
+  color: var(--o-color);
+  text-shadow: 0 2px 12px rgba(90,169,255,0.18);
+}
+
+/* Convenience: If you prefer the board border to show current player's color
+   you can toggle body.turn-x or body.turn-o in JS (optional) */
+body.turn-x .game { box-shadow: 0 8px 36px rgba(255,107,107,0.06), inset 0 1px 0 rgba(255,107,107,0.02); }
+body.turn-o .game { box-shadow: 0 8px 36px rgba(90,169,255,0.06), inset 0 1px 0 rgba(90,169,255,0.02); }
+
+/* Winning boxes highlight: if JS adds .win to winning buttons, they'll glow */
+.box.win {
+  animation: winGlow 1s ease-in-out infinite alternate;
+  box-shadow: 0 10px 40px rgba(124,58,237,0.12), 0 0 28px rgba(124,58,237,0.08);
+  transform: translateY(-6px) scale(1.02);
+}
+
+@keyframes winGlow {
+  from { filter: drop-shadow(0 6px 18px rgba(124,58,237,0.06)); }
+  to { filter: drop-shadow(0 12px 36px rgba(124,58,237,0.12)); }
+}
+
+/* Message / overlay */
+.msg-container {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: linear-gradient(180deg, rgba(6,9,17,0.4), rgba(6,9,17,0.6));
+  backdrop-filter: blur(6px) saturate(1.05);
+  z-index: 50;
+}
+
+.msg-container.hide { display: none; }
+
+#msg {
+  color: var(--text);
+  font-size: clamp(1.2rem, 3.6vw, 2.4rem);
+  margin-bottom: 1.25rem;
+  text-shadow: 0 6px 24px rgba(0,0,0,0.6);
+}
+
+/* Buttons */
+#new-btn, #reset-btn {
+  appearance: none;
+  background: linear-gradient(90deg, var(--accent), var(--accent-2));
+  color: #062028;
+  border: none;
+  padding: 0.9rem 1.1rem;
+  border-radius: 10px;
+  font-size: 0.98rem;
+  font-weight: 600;
+  cursor: pointer;
+  box-shadow: 0 8px 28px rgba(3, 7, 18, 0.45);
+  transition: transform 160ms ease, box-shadow 160ms ease, opacity 160ms ease;
+}
+
+#new-btn:hover, #reset-btn:hover { transform: translateY(-3px); }
+
+/* Reset button smaller appearance on narrow screens */
+#reset-btn {
+  margin-top: 1rem;
+}
+
+/* Accessibility: reduce motion */
+@media (prefers-reduced-motion: reduce) {
+  .box, .box:disabled, .game, #new-btn, #reset-btn { transition: none; animation: none; }
+}
+
+/* Responsive tweaks */
+@media (max-width: 420px) {
+  .game { width: min(86vmin, 360px); height: min(86vmin, 360px); gap: 10px; }
+  .box { font-size: clamp(2rem, 14vw, 4.2rem); }
+  h1 { font-size: 1.25rem; }
+}
+
+/* Small helper / tip visible in dev mode (comment out to hide):
+   - Add data-mark="X" / data-mark="O" to a button to color it
+   - Add .win class to the winning boxes to highlight them
+   - Toggle body.turn-x / body.turn-o to tint the board for the current player
+*/
